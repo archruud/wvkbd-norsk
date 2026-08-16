@@ -1,74 +1,76 @@
 # wvkbd-norsk
 
-Et fullt norsk tastatur-layout (æ, ø, å på riktige taster) for
-[wvkbd](https://github.com/jjsullivan5196/wvkbd) — det virtuelle
-skjermtastaturet for wlroots-baserte Wayland-compositors (Hyprland, Sway, osv).
+A full Norwegian keyboard layout (æ, ø, å on the correct keys) for
+[wvkbd](https://github.com/jjsullivan5196/wvkbd) — the on-screen virtual
+keyboard for wlroots-based Wayland compositors (Hyprland, Sway, etc).
 
-Bygget som en variant av `deskintl`-oppsettet (fullstørrelse skjermtastatur),
-med kun tastene som fysisk er annerledes på et norsk tastatur endret:
+Built as a variant of the `deskintl` layout (full-size on-screen keyboard),
+with only the keys that are physically different on a Norwegian keyboard
+changed:
 
-| Tast (fysisk posisjon) | US-layout | Norsk layout |
+| Key (physical position) | US layout | Norwegian layout |
 |---|---|---|
-| Til høyre for P | `[` `{` | `å` `Å` |
-| Til høyre for L | `;` `:` | `æ` `Æ` |
-| Til høyre for det igjen | `'` `"` | `ø` `Ø` |
+| Right of P | `[` `{` | `å` `Å` |
+| Right of L | `;` `:` | `æ` `Æ` |
+| Right of that | `'` `"` | `ø` `Ø` |
 
-Testet og i daglig bruk på Arch Linux + Hyprland.
+Tested and in daily use on Arch Linux + Hyprland.
 
-## Installasjon
+## Installation
 
-### 1. Installer byggeavhengigheter
+### 1. Install build dependencies
 
 ```bash
 sudo pacman -S --needed wayland libxkbcommon pango cairo scdoc base-devel
 ```
 
-> **Viktig:** pakken heter `libxkbcommon` i Arch sine pakkebrønner, **ikke**
-> `xkbcommon` (det siste er kun navnet på selve `pkg-config`-modulen internt
-> i byggeprosessen, ikke det faktiske pakkenavnet — lett å gå i den fella).
+> **Important:** the package is called `libxkbcommon` in Arch's
+> repositories, **not** `xkbcommon` (the latter is only the internal
+> `pkg-config` module name used during the build, not the actual package
+> name — an easy trap to fall into).
 
-### 2. Klon `wvkbd` og legg inn layout-filene
+### 2. Clone `wvkbd` and drop in the layout files
 
 ```bash
-mkdir -p ~/Prosjekter/Norsk-tastatur
-cd ~/Prosjekter/Norsk-tastatur
+mkdir -p ~/Projects/norwegian-keyboard
+cd ~/Projects/norwegian-keyboard
 git clone https://github.com/jjsullivan5196/wvkbd.git .
 
 git clone https://github.com/archruud/wvkbd-norsk.git /tmp/wvkbd-norsk
 cp /tmp/wvkbd-norsk/*.h .
 ```
 
-### 3. Bygg og installer
+### 3. Build and install
 
 ```bash
 make LAYOUT=norsk
 sudo make LAYOUT=norsk install
 ```
 
-Dette installerer en binær kalt `wvkbd-norsk` i `/usr/local/bin/`. Selve
-`wvkbd`-kildekode-mappen (`~/Prosjekter/Norsk-tastatur/`) kan slettes etter
-dette hvis du vil — den er kun brukt til bygging, den ferdige binæren
-lever nå sitt eget liv i systemet.
+This installs a binary called `wvkbd-norsk` into `/usr/local/bin/`. The
+`wvkbd` source folder itself can be deleted afterwards if you want — it's
+only used for building; the finished binary now lives on its own in the
+system.
 
-### 4. Test direkte
+### 4. Test it directly
 
 ```bash
 wvkbd-norsk
 ```
 
-Et tastatur skal dukke opp forankret til bunnen av skjermen, full bredde.
-Test æ/ø/å i en tekstboks. Lukk med `Ctrl+C` i terminalen.
+A keyboard should appear anchored to the bottom of the screen, full width.
+Test æ/ø/å in a text field. Close with `Ctrl+C` in the terminal.
 
-Juster høyden med `-L` (landscape/liggende skjerm) eller `-H` (portrett):
+Adjust the height with `-L` (landscape) or `-H` (portrait):
 
 ```bash
-wvkbd-norsk -L 320   # prøv deg frem til riktig høyde for din skjerm
+wvkbd-norsk -L 320   # experiment to find the right height for your screen
 ```
 
-## Bruk med Hyprland
+## Using it with Hyprland
 
-I `hyprland.lua`, autostart tastaturet skjult ved oppstart, og bruk et
-signal for å vise/skjule det med en tastebinding:
+In `hyprland.lua`, autostart the keyboard hidden, and use a signal to
+show/hide it with a keybind:
 
 ```lua
 hl.on("hyprland.start", function()
@@ -77,40 +79,40 @@ end)
 
 hl.bind("SUPER + T", hl.dsp.exec_cmd("pkill --signal SIGRTMIN wvkbd-norsk"))
 
--- Valgfritt: sprett opp fra bunnen av skjermen ved toggle, i stedet for å
--- bare dukke opp/forsvinne momentant:
+-- Optional: slide up from the bottom of the screen on toggle, instead of
+-- just appearing/disappearing instantly:
 hl.layer_rule({
     match = { namespace = "wvkbd" },
     animation = "slide",
 })
 ```
 
-`SIGRTMIN` toggler synlighet av en allerede kjørende instans - det starter
-ikke en ny prosess for hvert trykk, det viser/skjuler den som allerede
-kjører skjult i bakgrunnen.
+`SIGRTMIN` toggles visibility of an already-running instance — it doesn't
+start a new process on every press, it shows/hides the one already running
+in the background.
 
-## Lag ditt eget språk-layout
+## Creating your own language layout
 
-Denne oppskriften følger nøyaktig samme metode som ble brukt for å lage
-det norske layoutet, og kan gjenbrukes for ethvert språk med noen få
-avvikende taster fra US-layoutet (svensk, dansk, tysk, fransk, osv).
+This recipe follows the exact same method used to build the Norwegian
+layout, and can be reused for any language with a handful of keys that
+differ from the US layout (Swedish, Danish, German, French, etc).
 
-### 1. Kopier utgangspunktet
+### 1. Copy the starting point
 
 ```bash
 cd wvkbd
-cp keymap.deskintl.h keymap.DITTSPRÅK.h
-cp layout.deskintl.h layout.DITTSPRÅK.h
-cp config.deskintl.h config.DITTSPRÅK.h
+cp keymap.deskintl.h keymap.YOURLANG.h
+cp layout.deskintl.h layout.YOURLANG.h
+cp config.deskintl.h config.YOURLANG.h
 ```
 
-### 2. Finn XKB-keysym-navnene for dine spesialtegn
+### 2. Find the XKB keysym names for your special characters
 
-Alle standard Unicode-bokstaver har et fast, dokumentert XKB-navn (dette er
-ikke noe man gjetter seg til — de er definert i X11 sin `keysymdef.h` og har
-vært stabile i flere tiår). Noen eksempler:
+Every standard Unicode letter has a fixed, documented XKB name (this isn't
+something you guess — they're defined in X11's `keysymdef.h` and have been
+stable for decades). Some examples:
 
-| Bokstav | XKB-navn (liten) | XKB-navn (stor) |
+| Letter | XKB name (lowercase) | XKB name (uppercase) |
 |---|---|---|
 | æ / Æ | `ae` | `AE` |
 | ø / Ø | `oslash` | `Ooblique` |
@@ -119,68 +121,69 @@ vært stabile i flere tiår). Noen eksempler:
 | ñ / Ñ | `ntilde` | `Ntilde` |
 | ç / Ç | `ccedilla` | `Ccedilla` |
 
-Full liste: kjør `grep -i "^#define XK_" /usr/include/X11/keysymdef.h` på
-en hvilken som helst Linux-maskin med X11-headere installert.
+Full list: run `grep -i "^#define XK_" /usr/include/X11/keysymdef.h` on
+any Linux machine with the X11 headers installed.
 
-### 3. Endre `xkb_symbols`-seksjonen i keymap-filen
+### 3. Edit the `xkb_symbols` section in the keymap file
 
-Finn linjen for tasten du vil endre (søk etter den fysiske tastposisjonen,
-f.eks. `<AC10>` for tasten til høyre for L). Formatet er:
+Find the line for the key you want to change (search for the physical key
+position, e.g. `<AC10>` for the key right of L). The format is:
 
 ```
 key <AC10>               {	[       semicolon,           colon ] };\
 ```
 
-Bytt ut med ditt tegn (husk: TAB-tegnet mellom `{` og `[`, ikke mellomrom
-eller `\t` som tekst - bruk et lite Python-script for å garantere riktig
-byte-format i stedet for å redigere for hånd):
+Replace it with your character (remember: an actual TAB character between
+`{` and `[`, not a space or the literal text `\t` — use a small Python
+script to guarantee the correct byte format instead of editing by hand):
 
 ```python
-with open('keymap.DITTSPRÅK.h', 'r', encoding='utf-8') as f:
+with open('keymap.YOURLANG.h', 'r', encoding='utf-8') as f:
     lines = f.readlines()
 TAB = '\t'
-lines[LINJENUMMER - 1] = f'        key <AC10>               {{{TAB}[                  ae,              AE ] }};\\\n'
-with open('keymap.DITTSPRÅK.h', 'w', encoding='utf-8') as f:
+lines[LINE_NUMBER - 1] = f'        key <AC10>               {{{TAB}[                  ae,              AE ] }};\\\n'
+with open('keymap.YOURLANG.h', 'w', encoding='utf-8') as f:
     f.writelines(lines)
 ```
 
-**Viktig:** denne teksten er en del av én sammenhengende C-streng som
-strekker seg over tusenvis av linjer. Hver linje MÅ ende med nøyaktig étt
-`\`-tegn (linjefortsettelse) - ikke null, ikke to. Bruk `cat -A filnavn.h`
-for å sammenligne linjeslutten din mot en uendret linje i samme fil før du
-er fornøyd.
+**Important:** this text is part of one continuous C string spanning
+thousands of lines. Every line MUST end with exactly one `\` character
+(line continuation) — not zero, not two. Use `cat -A filename.h` to compare
+your line ending against an unmodified line in the same file before you're
+satisfied.
 
-### 4. Endre den synlige knapp-teksten i layout-filen
+### 4. Edit the visible button label in the layout file
 
-Finn samme fysiske tast i `layout.DITTSPRÅK.h` (søk etter samme
-`KEY_SEMICOLON`/`KEY_APOSTROPHE`/etc. - scancode-navnet, ikke keysym-navnet):
+Find the same physical key in `layout.YOURLANG.h` (search for the same
+`KEY_SEMICOLON`/`KEY_APOSTROPHE`/etc. — the scancode name, not the keysym
+name):
 
 ```c
 {";", ":", 1.0, Code, KEY_SEMICOLON},
 ```
-blir:
+becomes:
 ```c
 {"æ", "Æ", 1.0, Code, KEY_SEMICOLON},
 ```
 
-### 5. Bygg og test
+### 5. Build and test
 
 ```bash
-make LAYOUT=DITTSPRÅK
-./wvkbd-DITTSPRÅK   # test direkte, uten å installere først
+make LAYOUT=YOURLANG
+./wvkbd-YOURLANG   # test directly, without installing first
 ```
 
-Dukker riktig tegn opp når du trykker på riktig knapp? Da er du ferdig -
-`sudo make LAYOUT=DITTSPRÅK install`.
+Does the right character show up when you press the right key? You're
+done — `sudo make LAYOUT=YOURLANG install`.
 
-### Bidra tilbake
+### Contributing back
 
-Har du laget et layout for et annet språk? Lag gjerne en pull request med
-dine `keymap.DITTSPRÅK.h` / `layout.DITTSPRÅK.h` / `config.DITTSPRÅK.h`-filer
-i dette repoet, så samler vi flere språk på ett sted.
+Made a layout for another language? Feel free to open a pull request with
+your `keymap.YOURLANG.h` / `layout.YOURLANG.h` / `config.YOURLANG.h` files
+in this repo, so we can collect several languages in one place.
 
-## Lisens
+## License
 
-Layout-filene i dette repoet er avledet fra `wvkbd` sitt eget
-`deskintl`-oppsett og følger samme lisens som oppstrøms-prosjektet
-(se `LICENSE`/`COPYING` i [jjsullivan5196/wvkbd](https://github.com/jjsullivan5196/wvkbd)).
+The layout files in this repo are derived from `wvkbd`'s own `deskintl`
+setup and follow the same license as the upstream project (see
+`LICENSE`/`COPYING` in [jjsullivan5196/wvkbd](https://github.com/jjsullivan5196/wvkbd)).
